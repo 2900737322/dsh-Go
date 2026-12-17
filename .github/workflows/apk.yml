@@ -35,7 +35,7 @@ jobs:
           set -euo pipefail
           echo "$KS_B64" | base64 -d > app/android/slim-release.p12
           cat > app/android/key.properties <<EOF
-          storeFile=slim-release.p12
+          storeFile=../slim-release.p12
           storePassword=$STORE_PW
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PW
