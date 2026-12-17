@@ -23,8 +23,24 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('app/android/**/*.gradle*', 'app/android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-${{ hashFiles('app/android/**/*.gradle*') }}
           restore-keys: gradle-
+      - name: Restore signing key
+        env:
+          KS_B64: ${{ secrets.SLIM_KEYSTORE_B64 }}
+          STORE_PW: ${{ secrets.SLIM_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SLIM_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.SLIM_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "$KS_B64" | base64 -d > app/android/slim-release.p12
+          cat > app/android/key.properties <<EOF
+          storeFile=slim-release.p12
+          storePassword=$STORE_PW
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PW
+          EOF
+          echo "keystore bytes: $(stat -c%s app/android/slim-release.p12)"
       - name: pub get
         working-directory: app
         run: flutter pub get
@@ -33,10 +49,16 @@ jobs:
         run: |
           flutter build apk --release --flavor arm64 \
             --build-name 2.1.0-slim --build-number ${{ github.run_number }} \
-            --dart-define=DSH_APP_VERSION=2.1.0-slim+${{ github.run_number }}
+            --dart-define=DSH_APP_VERSION=2.1.0-slim+${{ github.run_number }} \
+            --dart-define=DSH_UPDATE_FEED= \
+            --dart-define=DSH_UPDATE_MIRROR= \
+            --dart-define=DSH_UPDATE_MIRRORS=
       - name: size
         working-directory: app
         run: ls -lh build/app/outputs/flutter-apk/
+      - name: Clean signing key
+        if: always()
+        run: rm -f app/android/slim-release.p12 app/android/key.properties
       - uses: actions/upload-artifact@v4
         with:
           name: slim-apk
