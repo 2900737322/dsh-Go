@@ -169,11 +169,25 @@ android {
             pickFirsts += "**/libonnxruntime.so"
             // Dart uses the Sherpa C API; the C++ wrapper has no app consumer.
             excludes += "lib/*/libsherpa-onnx-cxx-api.so"
+            // [slim] 远程客户端：去掉语音（ORT/sherpa/WebRTC）与手机操控读屏（MLKit/barhopper）的原生库
+            excludes += listOf(
+                "**/libonnxruntime.so",
+                "**/libsherpa-onnx-c-api.so",
+                "**/libsherpa-onnx-jni.so",
+                "**/libjingle_peerconnection_so.so",
+                "**/libmlkit_google_ocr_pipeline.so",
+                "**/libbarhopper_v3.so",
+                "**/libconscrypt_jni.so",
+            )
             // Keep the Termux binaries byte-identical to runtime/out (their hashes are in the manifest).
             keepDebugSymbols += listOf("**/libproot.so", "**/libproot-loader.so", "**/libtalloc.so", "**/libandroid-shmem.so", "**/libtawcroot.so")
         }
         // BouncyCastle's Picnic signature tables (1.2 MB compressed): nothing here registers the PQC provider.
         resources.excludes += listOf(
+            // [slim] 语音与读屏模型不再打进包
+            "assets/mlkit-google-ocr-models/**",
+            "assets/mlkit_barcode_models/**",
+            "assets/speech/**",
             "org/bouncycastle/pqc/crypto/picnic/lowmcL1.bin.properties",
             "org/bouncycastle/pqc/crypto/picnic/lowmcL3.bin.properties",
             "org/bouncycastle/pqc/crypto/picnic/lowmcL5.bin.properties",
