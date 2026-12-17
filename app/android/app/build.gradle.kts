@@ -206,9 +206,9 @@ android {
         noCompress += listOf("gz", "xz", "zst", "tar")
         // [slim] 语音与读屏模型的大小头：直接从合并后的 assets 里剔掉
         ignoreAssetsPatterns += listOf(
-            "speech:*.onnx",
-            "mlkit-google-ocr-models:*",
-            "mlkit_barcode_models:*",
+            "*.onnx",
+            "*.tflite",
+            "*.fb",
         )
     }
 
@@ -268,7 +268,7 @@ configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configu
 dependencies {
     // MIT. 1.27.0 exactly: sherpa-onnx 1.13.4 (pubspec.yaml) links ORT 1.27.0's symbols.
     // 1.23.2 crashed on Snapdragon 8 Elite with Android 16 (SME, onnxruntime#27884).
-    // [slim] onnxruntime 去掉：语音已裁掉，sherpa 不再链接 ORT
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.27.0")
     testImplementation("com.microsoft.onnxruntime:onnxruntime:1.27.0")
     // Bundled Chinese OCR. SDK statistics disclosed separately; initialization is opt-in per use.
     implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
