@@ -362,7 +362,8 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
                       HeaderHiveKey(style: headerButtonStyle, gap: HeaderTrailingSlot.gap),
                       SmoothSize(
                         duration: AppMotion.of(context, AppMotion.quick),
-                        child: widget.onCall == null
+                        // [slim] 语音通话已裁掉：入口永远不出现
+                        child: true
                             ? const SizedBox.shrink()
                             : Padding(
                                 padding: const EdgeInsets.only(left: HeaderTrailingSlot.gap),
