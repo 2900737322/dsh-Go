@@ -477,13 +477,29 @@ List<FeatureSection> _withoutCommunity(List<FeatureSection> sections) => [
       section,
 ];
 
+/// [base] without 手机操控: this fork ships no screen-reading stack.
+List<FeatureSection> _withoutPhone(List<FeatureSection> base) => [
+  for (final section in base)
+    section.items.any((item) => item.id == 'phone')
+        ? FeatureSection.localized(
+            section.titleIn,
+            [
+              for (final item in section.items)
+                if (item.id != 'phone') item,
+            ],
+            note: section.note,
+            id: section.id,
+          )
+        : section,
+];
+
 /// 全部功能's sections, with an entry per plugin panel the host has (`main`)
 /// at the end of 插件, and without 社区 when 精简模式 put it away. Exactly
 /// [featureSections] without either (on Android).
 final featureSectionsProvider = Provider.autoDispose<List<FeatureSection>>((ref) {
   final base = ref.watch(androidSystemFeaturesProvider) ? featureSections : _sectionsWithoutAndroid;
   final community = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.community)));
-  final sections = community ? base : _withoutCommunity(base);
+  final sections = _withoutPhone(community ? base : _withoutCommunity(base));
   final plan = ref.watch(seatPlanProvider(const SeatRequest(slot: Slots.main, placement: SeatPlacement.page)));
   final items = plan.visible;
   if (items.isEmpty) return sections;
