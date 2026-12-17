@@ -547,7 +547,8 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
             final dictating = phase == VoicePhase.listening || phase == VoicePhase.transcribing;
             final empty = _draftEmpty.value && !widget.hasAttachments;
             final showStop = widget.running && empty && !dictating;
-            final micAvailable = !dictating && !showStop && !widget.busy && (voice?.available ?? false);
+            // [slim] 语音已裁掉，麦克风入口不出现
+            final micAvailable = false;
             final showMic = micAvailable && empty;
             final enabled =
                 !widget.busy && widget.connected && widget.sessionReady && (showStop || !empty || widget.sendWhenEmpty);
