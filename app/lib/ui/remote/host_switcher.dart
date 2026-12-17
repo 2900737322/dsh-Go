@@ -130,7 +130,9 @@ class HostSheet extends ConsumerWidget {
               SheetGroup(
                 margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
                 children: [
-                  if (localAvailable)
+                  // [slim] 这个构建没有内置运行环境，本机这一行不出现
+                  if (localAvailable &&
+                      !(ref.watch(localRuntimeProvider.select((s) => s.status.error?.startsWith('manifest:') ?? false))))
                     _HostRow(
                       host: HostRef.local,
                       title: l10n.commonThisPhone,
