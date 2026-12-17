@@ -9,6 +9,7 @@ import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../pets/pet_signals.dart' show petTakesWhaleProvider;
 import '../../state/slim_mode_state.dart' show SlimFeature;
+import '../../ui_config/ui_config.dart' show UiHideItem, uiHiddenProvider;
 import '../common/expand_reveal.dart';
 import '../common/fade_in.dart';
 import '../common/pressable.dart';
@@ -365,12 +366,18 @@ class ChatEmptyState extends StatelessWidget {
               else if (emptySpec.heroStyle != ThemeHeroStyle.hidden)
                 enter(
                   Consumer(
-                    builder: (context, ref, child) => AnimatedOpacity(
-                      opacity: ref.watch(petTakesWhaleProvider) ? 0 : 1,
-                      duration: AppMotion.of(context, AppMotion.standard),
-                      curve: AppMotion.std,
-                      child: child,
-                    ),
+                    builder: (context, ref, child) {
+                      if (emptySpec.heroStyle == ThemeHeroStyle.whale &&
+                          ref.watch(uiHiddenProvider(UiHideItem.whaleTail))) {
+                        return const SizedBox.shrink();
+                      }
+                      return AnimatedOpacity(
+                        opacity: ref.watch(petTakesWhaleProvider) ? 0 : 1,
+                        duration: AppMotion.of(context, AppMotion.standard),
+                        curve: AppMotion.std,
+                        child: child,
+                      );
+                    },
                     child: Padding(
                       padding: EdgeInsets.only(
                         bottom: compact
