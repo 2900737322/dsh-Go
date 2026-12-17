@@ -353,6 +353,8 @@ class _RootGateState extends ConsumerState<RootGate> {
     final status = ref.read(localRuntimeProvider).status;
     // After repeated crashes with automatic safe mode off, the failure card
     // waits for the user instead of starting again.
+    // [slim] 没有内置运行环境就不去启动它
+    if (isEngineLess(status)) return;
     if (EngineControl.startsAtLaunch(status)) {
       unawaited(ref.read(localRuntimeProvider.notifier).start());
     }
