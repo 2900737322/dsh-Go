@@ -90,7 +90,7 @@ OnboardingStep? initialOnboardingStep({
       _ => needsRuntime ? OnboardingStep.finishing : null,
     };
   }
-  if (needsRuntime) {
+  if (needsRuntime && !isEngineLess(status)) {
     // An install that was running when the app went away carries on.
     if (status.phase == RuntimePhase.installing) return OnboardingStep.runtime;
     // Runs without it (also after leaving a failed upgrade for a remote host).
@@ -104,7 +104,14 @@ OnboardingStep? initialOnboardingStep({
 /// Whether the setup step asks 本机 or 远程主机 first: nothing to upgrade and
 /// no install underway.
 bool runtimeStepAsks(RuntimeStatus status) =>
-    status.installedVersion == null && status.phase != RuntimePhase.installing;
+    status.installedVersion == null &&
+    status.phase != RuntimePhase.installing &&
+    !isEngineLess(status);
+
+/// True for a build that ships no native runtime at all (this slim fork: the
+/// bundle is stripped, so the native side reports a missing manifest). Such a
+/// build is remote-only: nothing to install, nothing to ask about it.
+bool isEngineLess(RuntimeStatus status) => status.error?.startsWith('manifest:') ?? false;
 
 /// App root: waits for settings and the native runtime to report in, then shows
 /// onboarding or the home shell, and auto-starts the local engine once per launch
