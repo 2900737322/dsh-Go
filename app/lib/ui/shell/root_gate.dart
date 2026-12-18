@@ -147,6 +147,8 @@ class _RootGateState extends ConsumerState<RootGate> {
 
   /// The host list is open over the setup step.
   bool _pickingRemote = false;
+  /// [slim] 没有内置引擎时，第一次落到首页就把远程主机页打开
+  bool _remoteOffered = false;
 
   /// First run on this phone, setting up while the runtime unpacks.
   bool _beside = false;
@@ -483,6 +485,14 @@ class _RootGateState extends ConsumerState<RootGate> {
         if (_step != OnboardingStep.officialChannels) {
           _resumeBeside(onboardingPrefs!.setupStep, runtimeStatus);
         }
+      }
+
+      // [slim] 这个构建没有本机引擎：没有远程主机就先把远程主机页打开，省得停在「引擎未运行」。
+      if (_step == null && !_remoteOffered && isEngineLess(runtimeStatus!) && ref.read(activeHostProvider).isLocal) {
+        _remoteOffered = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_useRemote());
+        });
       }
       // A computer's first run is the desktop frame's own, inside its window (desktop_frame.dart).
       if (_step case final step?) {
